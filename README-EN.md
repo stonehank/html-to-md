@@ -87,6 +87,7 @@ console.log(html2md('<strong><em>strong and italic</em></strong>', options))
 <code>[
   '',
   'style',
+  'colgroup',
   'head',
   '!doctype',
   'form',

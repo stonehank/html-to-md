@@ -1,4 +1,5 @@
 import Tag from '../Tag'
+import { getColSpan } from '../utils/getTableAlign'
 import { ParseOptions, TagOptions } from '../type'
 
 class Th extends Tag {
@@ -8,7 +9,7 @@ class Th extends Tag {
   }
 
   beforeMergeSpace(content: string) {
-    return content + '|'
+    return content + '|'.repeat(getColSpan(this.rawStr))
   }
 
   parseValidSubTag(

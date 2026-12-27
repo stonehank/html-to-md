@@ -2,6 +2,36 @@ import Table from '../../src/tags/table'
 
 describe("test <table></table> tag",()=>{
 
+  it('ignores column groups before the table rows', () => {
+    const table = new Table(`<table>
+<colgroup><col><col></colgroup>
+<thead><tr><th>Name</th><th>Description</th></tr></thead>
+<tbody><tr><td>A</td><td>B</td></tr></tbody>
+</table>`)
+    expect(table.exec()).toBe('\n|Name|Description|\n|---|---|\n|A|B|\n')
+  })
+
+  it('keeps all columns when the first row in tbody has a colspan', () => {
+    const table = new Table(`<table>
+<colgroup><col><col><col><col></colgroup>
+<tbody>
+<tr><th><p>Name</p></th><th colspan="3"><p>Description</p></th></tr>
+<tr><td>Cyndi Lauper</td><td>Singer</td><td>Songwriter</td><td>Actress</td></tr>
+</tbody>
+</table>`)
+    expect(table.exec()).toBe(
+      '\n|||||\n|---|---|---|---|\n|Name|Description|||\n|Cyndi Lauper|Singer|Songwriter|Actress|\n'
+    )
+  })
+
+  it('keeps an explicit header and repeats alignment across a spanning cell', () => {
+    const table = new Table(`<table>
+<thead><tr><th>A</th><th>B</th><th>C</th></tr></thead>
+<tbody><tr><td colspan="2" align="right">one</td><td>two</td></tr></tbody>
+</table>`)
+    expect(table.exec()).toBe('\n|A|B|C|\n|---:|---:|---|\n|one||two|\n')
+  })
+
   it('table default align style',()=>{
     let table=new Table(`<table>
 <thead>
