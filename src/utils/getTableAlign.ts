@@ -1,5 +1,21 @@
 type AlignKeys = 'center' | 'left' | 'right' | 'start' | 'end'
 
+export function getColSpan(cell: string) {
+  const match = cell.match(/^[^>]*?\scolspan\s*=\s*["']?(\d+)(?=["'\s>])/i)
+  return match ? Math.min(Number(match[1]) || 1, 1000) : 1
+}
+
+export function getTableColumns(str: string) {
+  const firstRow = str.split('</tr>', 1)[0]
+  const cells = firstRow.match(/<t[dh]\b[^>]*>/gi) || []
+  const columns: string[] = []
+  cells.forEach((cell) => {
+    const span = getColSpan(cell)
+    for (let i = 0; i < span; i++) columns.push(cell)
+  })
+  return columns
+}
+
 function getTableAlign(str: string, tableColumnCount: number) {
   const alignObj = {
     _default_: '---|',
@@ -9,28 +25,17 @@ function getTableAlign(str: string, tableColumnCount: number) {
     start: ':---|',
     end: '---:|',
   }
-  let res = Array(tableColumnCount).fill(alignObj._default_)
-  const match = str.match(/<(td|th)(.*?)>/g)
-  if (!match) return res
-  res = match.slice(0, tableColumnCount)
-  // console.log(res,match,str)
-  res = res.map((s) => {
-    const alignMatch: [unknown, AlignKeys] | null = s.match(
+  const columns = getTableColumns(str)
+  return Array.from({ length: tableColumnCount }, (_, i) => {
+    const s = columns[i] || ''
+    const alignMatch = s.match(
       /align\s*=\s*['"]\s*(center|left|right|start|end)/
     )
-    const styleMatch: [unknown, AlignKeys] | null = s.match(
+    const styleMatch = s.match(
       /text-align\s*:\s*(center|left|right|start|end)/
     )
-    // Style first
-    if (!alignMatch && !styleMatch) {
-      return alignObj._default_
-    } else if (alignMatch && !styleMatch) {
-      return alignObj[alignMatch[1]] || alignObj._default_
-    } else if (styleMatch) {
-      return alignObj[styleMatch[1]] || alignObj._default_
-    }
+    const match = styleMatch || alignMatch
+    return match ? alignObj[match[1] as AlignKeys] : alignObj._default_
   })
-
-  return res
 }
 export default getTableAlign

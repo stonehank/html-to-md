@@ -74,6 +74,7 @@ const defaultOptions = {
   ignoreTags: [
     '',
     'style',
+    'colgroup',
     'head',
     '!doctype',
     'form',

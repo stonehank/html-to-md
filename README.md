@@ -99,6 +99,7 @@ console.log(
 <code>[
   '',
   'style',
+  'colgroup',
   'head',
   '!doctype',
   'form',

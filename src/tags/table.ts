@@ -1,20 +1,7 @@
 import Tag from '../Tag'
 import { ParseOptions, TagOptions } from '../type'
 import { getTagConstructor, getTableAlign } from '../utils'
-
-function countTdNum(str: string) {
-  let trStr = ''
-  for (let i = 0; i < str.length; i++) {
-    if (trStr.endsWith('</tr>')) {
-      break
-    }
-    trStr += str[i]
-  }
-  return Math.max(
-    trStr.split('</td>').length - 1,
-    trStr.split('</th>').length - 1
-  )
-}
+import { getTableColumns } from '../utils/getTableAlign'
 
 class Table extends Tag {
   exist_thead: boolean
@@ -25,7 +12,7 @@ class Table extends Tag {
     this.exist_thead = false
     this.exist_tbody = false
     this.empty_tbody = true
-    this.tableColumnCount = countTdNum(this.innerHTML)
+    this.tableColumnCount = getTableColumns(this.innerHTML).length
   }
 
   parseValidSubTag(
